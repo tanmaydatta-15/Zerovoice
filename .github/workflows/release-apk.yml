@@ -1,0 +1,138 @@
+name: Build & Release Zero Voice APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release-apk:
+    name: Build arm64-v8a Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK, NDK, and CMake
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0 cmake;3.22.1 ndk;27.2.12479018"
+
+      - name: Clone Cactus Needle C++ engine
+        run: |
+          rm -rf app/src/main/cpp/needle
+          git clone --depth 1 --recurse-submodules https://github.com/cactus-compute/needle.git app/src/main/cpp/needle
+          ls -la app/src/main/cpp/needle
+
+      - name: Download Whistle offline ASR model (whistle.cact)
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fSL --retry 3 --retry-delay 5 \
+            "https://huggingface.co/Cactus-Compute/whistle/resolve/main/whistle.cact" \
+            -o app/src/main/assets/whistle.cact
+          MODEL_SIZE=$(stat -c%s app/src/main/assets/whistle.cact)
+          echo "Downloaded whistle.cact: ${MODEL_SIZE} bytes"
+          if [ "$MODEL_SIZE" -le 15728640 ]; then
+            echo "ERROR: whistle.cact size (${MODEL_SIZE} bytes) is <= 15 MB. Download appears corrupted."
+            exit 1
+          fi
+
+      - name: Prepare signing keystores
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "${GITHUB_WORKSPACE}/my-upload-key.jks"
+            echo "STORE_PASSWORD=${SECRET_STORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${SECRET_KEY_PASSWORD}" >> "$GITHUB_ENV"
+          else
+            echo "No release keystore secret provided; generating ephemeral CI release keystore..."
+            CI_PASS="zerovoice_ci_release_key"
+            keytool -genkeypair -v \
+              -keystore "${GITHUB_WORKSPACE}/my-upload-key.jks" \
+              -storetype PKCS12 \
+              -alias upload \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$CI_PASS" \
+              -keypass "$CI_PASS" \
+              -dname "CN=Zero Voice, OU=Mobile, O=Tanmay Datta, L=Offline, S=Offline, C=US"
+            echo "STORE_PASSWORD=${CI_PASS}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${CI_PASS}" >> "$GITHUB_ENV"
+          fi
+          echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
+
+          if [ ! -f "${GITHUB_WORKSPACE}/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "${GITHUB_WORKSPACE}/debug.keystore" \
+              -storetype PKCS12 \
+              -alias androiddebugkey \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass android \
+              -keypass android \
+              -dname "CN=Android Debug, O=Android, C=US"
+          fi
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Build Release APK (arm64-v8a, R8 minified & shrunk)
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleRelease --no-daemon --stacktrace
+          else
+            gradle wrapper --gradle-version 9.3.1
+            chmod +x ./gradlew
+            ./gradlew assembleRelease --no-daemon --stacktrace
+          fi
+
+      - name: Verify APK output & size
+        run: |
+          APK_SRC="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_SRC" ]; then
+            echo "ERROR: Expected release APK not found at $APK_SRC"
+            exit 1
+          fi
+          cp "$APK_SRC" ZeroVoice-arm64-v8a.apk
+          APK_BYTES=$(stat -c%s ZeroVoice-arm64-v8a.apk)
+          APK_MB=$(awk "BEGIN {printf \"%.2f\", ${APK_BYTES}/1048576}")
+          echo "Built ZeroVoice-arm64-v8a.apk: ${APK_MB} MB (${APK_BYTES} bytes)"
+
+      - name: Upload APK as GitHub Action Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeroVoice-arm64-v8a
+          path: ZeroVoice-arm64-v8a.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release Asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-${{ github.run_number }}
+          name: Zero Voice v1.0.0 (Build ${{ github.run_number }})
+          body: |
+            100% offline Android voice-typing keyboard powered by Cactus Compute's **Whistle** (`whistle.cact`, 16.9 MB) and the **Needle** C++ ARM64 engine.
+            - Target ABI: `arm64-v8a`
+            - R8 minified & resource-shrunk pure Android Views/XML build
+            - Languages: English, German, French, Spanish, Italian, Dutch, Polish
+          files: ZeroVoice-arm64-v8a.apk
+          make_latest: true

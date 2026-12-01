@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.ZeroVoice" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/zv_amoled_black</item>
+        <item name="android:colorBackground">@color/zv_amoled_black</item>
+        <item name="colorSurface">@color/zv_surface</item>
+        <item name="colorSurfaceContainer">@color/zv_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/zv_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/zv_surface_container_highest</item>
+        <item name="colorOnSurface">@color/zv_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/zv_on_surface_variant</item>
+        <item name="colorOutline">@color/zv_outline</item>
+        <item name="colorOutlineVariant">@color/zv_outline_variant</item>
+
+        <item name="colorPrimary">@color/zv_primary</item>
+        <item name="colorOnPrimary">@color/zv_on_primary</item>
+        <item name="colorPrimaryContainer">@color/zv_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/zv_on_primary_container</item>
+
+        <item name="colorSecondary">@color/zv_secondary</item>
+        <item name="colorOnSecondary">@color/zv_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/zv_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/zv_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/zv_tertiary</item>
+        <item name="colorOnTertiary">@color/zv_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/zv_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/zv_on_tertiary_container</item>
+
+        <item name="colorError">@color/zv_recording</item>
+        <item name="colorOnError">@color/zv_on_recording</item>
+        <item name="colorErrorContainer">@color/zv_recording_container</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.ZeroVoice.IME" parent="Theme.ZeroVoice">
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
+</resources>

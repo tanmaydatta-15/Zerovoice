@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AMOLED True-Black & Electric Acoustic M3 Palette (fallback when Dynamic Color unavailable) -->
+    <color name="zv_amoled_black">#FF000000</color>
+    <color name="zv_surface">#FF0A0D14</color>
+    <color name="zv_surface_container">#FF111622</color>
+    <color name="zv_surface_container_high">#FF1A2233</color>
+    <color name="zv_surface_container_highest">#FF242E44</color>
+    <color name="zv_outline">#FF334155</color>
+    <color name="zv_outline_variant">#FF1E293B</color>
+
+    <color name="zv_primary">#FF38BDF8</color>
+    <color name="zv_on_primary">#FF001E2B</color>
+    <color name="zv_primary_container">#FF0C3B57</color>
+    <color name="zv_on_primary_container">#FFBAE6FD</color>
+
+    <color name="zv_secondary">#FF818CF8</color>
+    <color name="zv_on_secondary">#FF10134A</color>
+    <color name="zv_secondary_container">#FF252A63</color>
+    <color name="zv_on_secondary_container">#FFE0E7FF</color>
+
+    <color name="zv_tertiary">#FF34D399</color>
+    <color name="zv_on_tertiary">#FF002114</color>
+    <color name="zv_tertiary_container">#FF0A3D2C</color>
+    <color name="zv_on_tertiary_container">#FFA7F3D0</color>
+
+    <color name="zv_recording">#FFFB7185</color>
+    <color name="zv_recording_container">#FF4C0F1D</color>
+    <color name="zv_on_recording">#FF2D000A</color>
+
+    <color name="zv_warning">#FFFBBF24</color>
+    <color name="zv_warning_container">#FF3E2C08</color>
+
+    <color name="zv_on_surface">#FFF1F5F9</color>
+    <color name="zv_on_surface_variant">#FF94A3B8</color>
+
+    <color name="zv_ime_sheet_bg">#FF0B0F19</color>
+    <color name="zv_ime_key_bg">#FF171F2E</color>
+    <color name="zv_ime_key_pressed">#FF243047</color>
+</resources>

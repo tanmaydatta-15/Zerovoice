@@ -1,0 +1,6 @@
+{
+  "name": "Zero Voice",
+  "description": "Ultra-lightweight 100% offline Android voice-typing IME keyboard powered by Cactus Compute's Whistle model and Needle C++ engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
